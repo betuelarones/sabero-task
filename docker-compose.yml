@@ -1,0 +1,53 @@
+services:
+  db:
+    build: ./database
+    image: sabero-tasks-postgres:local
+    environment:
+      POSTGRES_DB: ${DB_NAME:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    ports:
+      - "127.0.0.1:${DB_PORT:-55432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    image: postgres:17-bookworm
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGDATABASE: ${DB_NAME:?}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      APP_DB_PASSWORD: ${DB_PASSWORD:?}
+      SEED_DEMO: ${SEED_DEMO:-false}
+    volumes:
+      - ./database:/database:ro
+    entrypoint: ["sh", "/database/migrate.sh"]
+
+  app:
+    build: .
+    image: sabero-tasks-app:local
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:?}
+      DB_USER: sabero_app
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      SESSION_MAX_SECONDS: ${SESSION_MAX_SECONDS:-28800}
+      SESSION_IDLE_SECONDS: ${SESSION_IDLE_SECONDS:-1800}
+    ports:
+      - "127.0.0.1:${APP_PORT:-3300}:3000"
+
+volumes:
+  postgres-data:
