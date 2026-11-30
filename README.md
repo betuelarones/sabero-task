@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sabero Tasks
 
-## Getting Started
+Next.js con TypeScript y PostgreSQL 17 local. Node.js **24.0.1** y pnpm **12.6.0** están fijados en el proyecto.
 
-First, run the development server:
+## Arranque
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Copia `.env.example` a `.env` si todavía no existe. Las variables `DB_*` configuran la conexión de Next.js. Compose usa el nombre del servicio `db` y el puerto interno 5432 dentro de Docker. Desde el equipo, PostgreSQL queda en `127.0.0.1:55432`.
+
+```sh
+docker compose up --build -d
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre [Sabero Tasks](http://127.0.0.1:3300/sign-in). El servicio `migrate` aplica las migraciones y carga los datos de prueba antes de iniciar la app. El volumen conserva los datos al detener los contenedores.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Para ejecutar solo la base en Docker y desarrollar Next.js en el equipo:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sh
+docker compose up -d db
+docker compose run --rm migrate
+pnpm install --frozen-lockfile
+pnpm dev
+```
 
-## Learn More
+Si tu instalación usa Compose como ejecutable independiente, sustituye `docker compose` por `docker-compose`.
 
-To learn more about Next.js, take a look at the following resources:
+## Cuentas de prueba
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Contraseña compartida **`Sabero-test-local-2026!`**.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Perfil | Correo |
+| --- | --- |
+| Super Admin | `qa-admin@example.test` |
+| Scrum Master | `qa-scrum@example.test` |
+| Developer | `qa-developer@example.test` |
+| Usuario sin espacio | `qa-outsider@example.test` |
 
-## Deploy on Vercel
+El Scrum Master y el Developer pertenecen a **Espacio de prueba**. Los datos ficticios se cargan una sola vez cuando `SEED_DEMO=true`. Usa esas cuentas únicamente en el entorno local.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Acceso y datos
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js valida el correo y la contraseña contra PostgreSQL. La sesión usa una cookie HTTP-only y la base guarda el hash del token. Tiene un límite total de 8 horas y 30 minutos sin renovación. Las solicitudes protegidas renuevan la sesión como máximo una vez cada 15 minutos. El rol y la membresía se comprueban en el servidor y PostgreSQL aplica RLS y operaciones autorizadas con el rol de aplicación.
+
+`/sign-in` es estática. Perfil, administración, invitaciones y tareas se renderizan por solicitud. El SQL versionado y las pruebas de permisos están en `database/migrations` y `database/tests`.
+
+## Interfaz
+
+Usa Geist Sans y la paleta de `src/app/globals.css` en todas las pantallas. El azul real identifica navegación y acciones principales, el azul marino da jerarquía al texto y el rojo queda para acentos de marca. Usa superficies blancas sobre fondo gris azulado, bordes suaves, botones con foco visible y estados con texto. Usa los componentes compartidos de `src/components/ui` para encabezados, formularios y modales.
+
+Para crear una tarea, abre un espacio, entra en **Todas las tareas** y pulsa **Nueva tarea**. Completa el título, elige un responsable si corresponde y pulsa **Crear tarea**. Esta acción está disponible para Scrum Master y Super Admin. En **Administración** usa **Nuevo espacio** para crear el espacio y copiar su código de invitación.
+
+## Verificación
+
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm test:db
+pnpm exec playwright install chromium
+pnpm test:e2e
+pnpm test:session
+pnpm build
+```
+
+`test:db` usa el PostgreSQL de Compose. Los recorridos de Playwright levantan bases descartables separadas.
+# sabero-task
