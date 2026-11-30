@@ -8,7 +8,7 @@ export const email = (account: TestAccount) => `qa-${account}@example.test`;
 export async function signInThroughBrowser(page: Page, account: TestAccount) {
   await page.goto("/sign-in");
   await page.getByLabel("Correo electrónico").fill(email(account));
-  await page.getByLabel("Contraseña").fill(password);
+  await page.getByLabel("Contraseña", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Ingresar" }).click();
   await expect(page).toHaveURL(/\/profile$/);
 }

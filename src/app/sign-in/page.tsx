@@ -3,6 +3,7 @@ import { BrandLogo } from "@/components/ui/brand-logo";
 import { TextField } from "@/components/ui/field";
 import { ActionForm } from "@/components/ui/form";
 import { signIn } from "@/features/auth/actions";
+import { PasswordField } from "@/features/auth/password-field";
 
 export default function SignInPage() {
   return (
@@ -31,7 +32,7 @@ export default function SignInPage() {
           </div>
           <ActionForm action={signIn} submitLabel="Ingresar" pendingLabel="Ingresando…">
             <TextField label="Correo electrónico" type="email" name="email" autoComplete="username" required />
-            <TextField label="Contraseña" type="password" name="password" autoComplete="current-password" required />
+            <PasswordField />
           </ActionForm>
         </div>
       </section>

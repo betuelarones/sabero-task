@@ -8,6 +8,15 @@ type TaskRow = Database["public"]["Tables"]["tasks"]["Row"];
 export type Task = Omit<TaskResult, "description" | "assignee_id" | "assignee_name">
   & Pick<TaskRow, "description" | "assignee_id"> & { assignee_name: string | null };
 export type WorkspaceMember = Database["public"]["Functions"]["list_workspace_members"]["Returns"][number];
+type TaskGroup = Pick<Database["public"]["Tables"]["task_groups"]["Row"], "id" | "name" | "description">;
+export type TaskGroupOption = { id: string | null; name: string };
+
+export function listTaskGroups(client: AppDatabase, workspaceId: string) {
+  return client.query<TaskGroup>(
+    "select id, name, description from public.task_groups where workspace_id = $1 order by created_at, id",
+    [workspaceId],
+  );
+}
 
 export async function listWorkspaceMembers(client: AppDatabase, workspaceId: string) {
   const { data } = await client.rpc("list_workspace_members", { target_workspace: workspaceId });

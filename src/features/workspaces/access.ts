@@ -4,7 +4,8 @@ import { requireSession } from "@/features/auth/session";
 import type { Database } from "@/lib/db/database.types";
 import { isUuid } from "@/lib/validation";
 
-type Workspace = Pick<Database["public"]["Tables"]["workspaces"]["Row"], "id" | "name">;
+type Workspace = Pick<Database["public"]["Tables"]["workspaces"]["Row"],
+  "id" | "name" | "ungrouped_name" | "ungrouped_description">;
 type Membership = Pick<Database["public"]["Tables"]["workspace_memberships"]["Row"], "role">;
 
 export async function requireWorkspace(workspaceId: string) {
@@ -13,7 +14,7 @@ export async function requireWorkspace(workspaceId: string) {
 
   const { db, profile, user } = session;
   const [workspace] = await db.query<Workspace>(
-    "select id, name from public.workspaces where id = $1", [workspaceId],
+    "select id, name, ungrouped_name, ungrouped_description from public.workspaces where id = $1", [workspaceId],
   );
   if (!workspace) notFound();
   const [membership] = await db.query<Membership>(

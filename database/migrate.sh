@@ -22,4 +22,8 @@ if [ "${SEED_DEMO:-false}" = true ]; then
   if [ "$seeded" != 1 ]; then
     psql -1 -v ON_ERROR_STOP=1 -f /database/seed.sql -c "insert into maintenance.migrations values ('demo_seed')"
   fi
+  seeded=$(psql -At -v ON_ERROR_STOP=1 -c "select 1 from maintenance.migrations where name = 'demo_task_groups'")
+  if [ "$seeded" != 1 ]; then
+    psql -1 -v ON_ERROR_STOP=1 -f /database/demo_task_groups.sql -c "insert into maintenance.migrations values ('demo_task_groups')"
+  fi
 fi

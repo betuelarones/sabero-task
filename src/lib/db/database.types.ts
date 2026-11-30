@@ -24,6 +24,39 @@ export type Database = {
                 Relationships: [
                 ];
             };
+            "task_groups": {
+                Row: {
+                    "created_at": string;
+                    "description": string | null;
+                    "id": string;
+                    "name": string;
+                    "workspace_id": string;
+                };
+                ComputedFields: never;
+                Insert: {
+                    "created_at"?: string;
+                    "description"?: string | null;
+                    "id"?: string;
+                    "name": string;
+                    "workspace_id": string;
+                };
+                Update: {
+                    "created_at"?: string;
+                    "description"?: string | null;
+                    "id"?: string;
+                    "name"?: string;
+                    "workspace_id"?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "task_groups_workspace_id_fkey";
+                        columns: ["workspace_id"];
+                        isOneToOne: false;
+                        referencedRelation: "workspaces";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             "tasks": {
                 Row: {
                     "assignee_id": string | null;
@@ -31,6 +64,7 @@ export type Database = {
                     "deleted_at": string | null;
                     "deleted_by": string | null;
                     "description": string | null;
+                    "group_id": string | null;
                     "id": string;
                     "status": Database["public"]['Enums']["task_status"];
                     "title": string;
@@ -43,6 +77,7 @@ export type Database = {
                     "deleted_at"?: string | null;
                     "deleted_by"?: string | null;
                     "description"?: string | null;
+                    "group_id"?: string | null;
                     "id"?: string;
                     "status"?: Database["public"]['Enums']["task_status"];
                     "title": string;
@@ -54,6 +89,7 @@ export type Database = {
                     "deleted_at"?: string | null;
                     "deleted_by"?: string | null;
                     "description"?: string | null;
+                    "group_id"?: string | null;
                     "id"?: string;
                     "status"?: Database["public"]['Enums']["task_status"];
                     "title"?: string;
@@ -83,6 +119,13 @@ export type Database = {
                             "workspace_id",
                             "user_id"
                         ];
+                    },
+                    {
+                        foreignKeyName: "tasks_workspace_id_group_id_fkey";
+                        columns: ["workspace_id", "group_id"];
+                        isOneToOne: false;
+                        referencedRelation: "task_groups";
+                        referencedColumns: ["workspace_id", "id"];
                     },
                     {
                         foreignKeyName: "tasks_workspace_id_fkey";
@@ -191,6 +234,8 @@ export type Database = {
                     "deleted_by": string | null;
                     "id": string;
                     "name": string;
+                    "ungrouped_description": string | null;
+                    "ungrouped_name": string;
                 };
                 ComputedFields: never;
                 Insert: {
@@ -199,6 +244,8 @@ export type Database = {
                     "deleted_by"?: string | null;
                     "id"?: string;
                     "name": string;
+                    "ungrouped_description"?: string | null;
+                    "ungrouped_name"?: string;
                 };
                 Update: {
                     "created_at"?: string;
@@ -206,6 +253,8 @@ export type Database = {
                     "deleted_by"?: string | null;
                     "id"?: string;
                     "name"?: string;
+                    "ungrouped_description"?: string | null;
+                    "ungrouped_name"?: string;
                 };
                 Relationships: [
                     {
@@ -254,6 +303,10 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            "create_task_group": {
+                Args: { "target_workspace": string; "group_name": string };
+                Returns: string;
+            };
             "create_workspace": {
                 Args: {
                     "workspace_name": string;
@@ -288,10 +341,32 @@ export type Database = {
                     "assignee_id": string;
                     "assignee_name": string;
                     "description": string;
+                    "group_id": string | null;
                     "id": string;
                     "status": Database["public"]['Enums']["task_status"];
                     "title": string;
                 }[];
+            };
+            "move_task": {
+                Args: { "target_workspace": string; "target_task": string; "target_group": string | null };
+                Returns: undefined;
+            };
+            "duplicate_task_group": {
+                Args: { "target_workspace": string; "target_group": string | null };
+                Returns: string;
+            };
+            "rename_task_group": {
+                Args: { "target_workspace": string; "target_group": string | null; "group_name": string };
+                Returns: undefined;
+            };
+            "update_task_group": {
+                Args: {
+                    "target_workspace": string;
+                    "target_group": string | null;
+                    "group_name": string;
+                    "group_description": string;
+                };
+                Returns: undefined;
             };
             "save_task": {
                 Args: {
@@ -299,6 +374,7 @@ export type Database = {
                     "target_workspace": string;
                     "task_assignee"?: string;
                     "task_description"?: string;
+                    "task_group"?: string;
                     "task_title": string;
                 };
                 Returns: string;

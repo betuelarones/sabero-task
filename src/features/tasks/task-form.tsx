@@ -3,12 +3,14 @@ import { ActionForm } from "@/components/ui/form";
 import { saveTask } from "./actions";
 import type { Task, WorkspaceMember } from "./data";
 
-function AssigneeSelect({ members, task }: { members: WorkspaceMember[]; task?: Task }) {
+export function AssigneeSelect({ members, task, disabled }: {
+  members: WorkspaceMember[]; task?: Task; disabled?: boolean;
+}) {
   const currentId = task?.assignee_id;
   const previousMember = currentId && !members.some((member) => member.user_id === currentId);
   return (
     <Field label="Responsable">
-      <select name="assigneeId" defaultValue={currentId ?? ""}>
+      <select name="assigneeId" defaultValue={currentId ?? ""} disabled={disabled}>
         <option value="">Sin asignar</option>
         {previousMember && <option value={currentId}>{task?.assignee_name} (exintegrante)</option>}
         {members.map((member) => (

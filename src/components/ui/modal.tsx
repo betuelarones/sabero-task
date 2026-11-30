@@ -6,7 +6,7 @@ import { createContext, useCallback, useEffect, useId, useRef, useState, type Re
 export const ModalContext = createContext<((message?: string) => void) | null>(null);
 
 export function Modal({
-  trigger, title, description, children, variant = "primary", triggerIcon, label,
+  trigger, title, description, children, variant = "primary", triggerIcon, label, triggerClassName,
 }: {
   trigger: string;
   title: string;
@@ -15,6 +15,7 @@ export function Modal({
   variant?: "primary" | "secondary" | "ghost" | "danger";
   triggerIcon?: ReactNode;
   label?: string;
+  triggerClassName?: string;
 }) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -34,7 +35,7 @@ export function Modal({
 
   return (
     <>
-      <button ref={triggerRef} type="button" className={`button button-${variant}`}
+      <button ref={triggerRef} type="button" className={triggerClassName ?? `button button-${variant}`}
         aria-haspopup="dialog" aria-label={label} onClick={() => { setFeedback(""); setOpen(true); }}>
         {triggerIcon}{trigger}
       </button>

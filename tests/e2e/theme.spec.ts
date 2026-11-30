@@ -6,6 +6,16 @@ test("usa los colores y el logo del tema elegido y lo conserva al recargar", asy
   await expect(page.getByRole("button", { name: /activar modo/i })).toHaveCount(0);
   await expect(page.getByRole("img", { name: "Sabero Tasks" })).toHaveAttribute("src", /saberotask\.png/);
 
+  const password = page.getByLabel("Contraseña", { exact: true });
+  await password.fill("contraseña para revisar");
+  await expect(password).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Mostrar contraseña" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(password).toHaveValue("contraseña para revisar");
+  await page.getByRole("button", { name: "Ocultar contraseña" }).press("Enter");
+  await expect(password).toHaveAttribute("type", "password");
+  await expect(password).toHaveValue("contraseña para revisar");
+
   await signInThroughBrowser(page, "admin");
   const sidebar = page.getByRole("complementary");
   const profile = sidebar.getByRole("link", { name: "Mi perfil" });
